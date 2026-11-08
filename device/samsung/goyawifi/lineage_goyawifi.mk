@@ -31,9 +31,7 @@ PRODUCT_PACKAGES += \
     gps.default \
     libbt-vendor \
     libstagefrighthw \
-    lights.default \
-    goya_storage_setup \
-    GoyaCamera
+    lights.default
 
 PRODUCT_PACKAGES += \
     SystemUI \
@@ -91,9 +89,7 @@ PRODUCT_COPY_FILES += \
     device/samsung/goyawifi/configs/permissions/goyawifi-core-hardware.xml:system/etc/permissions/goyawifi-core-hardware.xml \
     device/samsung/goyawifi/configs/idc/sec_touchscreen.idc:system/usr/idc/sec_touchscreen.idc \
     device/samsung/goyawifi/configs/keylayout/gpio-keys.kl:system/usr/keylayout/gpio-keys.kl \
-    device/samsung/goyawifi/configs/goya-audio-setup.sh:system/etc/goya-audio-setup.sh \
     device/samsung/goyawifi/configs/goya-bluetooth-setup.sh:system/etc/goya-bluetooth-setup.sh \
-    device/samsung/goyawifi/configs/goya-camera-setup.sh:system/etc/goya-camera-setup.sh \
     device/samsung/goyawifi/configs/goya-wifi-setup.sh:system/etc/goya-wifi-setup.sh
 
 PRODUCT_COPY_FILES += \

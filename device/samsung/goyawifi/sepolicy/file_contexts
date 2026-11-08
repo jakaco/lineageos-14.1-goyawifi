@@ -1,0 +1,23 @@
+# SM-T110 device labels.
+
+# Vivante GC1000 (galcore): the GPU, not the framebuffer.
+/dev/graphics/galcore           u:object_r:gpu_device:s0
+
+# SD8777 Bluetooth character device (Marvell mbt driver).
+/dev/mbtchar[0-9]*              u:object_r:mbt_device:s0
+
+# Lock file shared by the Wi-Fi and Bluetooth HALs (SD8777 combo chip).
+/data/misc/goya-radio\.lock     u:object_r:goya_radio_lock_file:s0
+
+# Compressed swap in RAM.
+/dev/block/zram0                u:object_r:swap_block_device:s0
+
+# SiRF GPS receiver UART.
+/dev/ttyS2                      u:object_r:gps_device:s0
+
+# Bluetooth power switch (sd8x-rfkill platform device; rfkill0 is Wi-Fi), labelled by ueventd.
+/sys/devices/platform/sd8x-rfkill/rfkill/rfkill1/state u:object_r:sysfs_bluetooth_writable:s0
+
+# Display vsync timestamps read by surfaceflinger (relabelled by init: genfs paths in sysfs
+# need a newer kernel).
+/sys/devices/platform/pxa168-fb\.0/vsync u:object_r:sysfs_vsync:s0

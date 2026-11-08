@@ -1,0 +1,73 @@
+From b7522153b60921916fc2d452ad02c62e4a838f13 Mon Sep 17 00:00:00 2001
+From: goyawifi <goyawifi@localhost>
+Date: Sat, 7 Nov 2026 18:54:39 +0100
+Subject: [PATCH 16/19] security: add ioctl specific auditing to lsm_audit
+
+Backport of upstream 671a2781ff01 (Jeff Vander Stoep) to 3.4, needed by
+selinux extended permissions for ioctls: LSM_AUDIT_DATA_IOCTL_OP records
+the path and the ioctl command in audit messages.
+---
+ include/linux/lsm_audit.h |  7 +++++++
+ security/lsm_audit.c      | 15 +++++++++++++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/include/linux/lsm_audit.h b/include/linux/lsm_audit.h
+index fad48aab8..42e917198 100644
+--- a/include/linux/lsm_audit.h
++++ b/include/linux/lsm_audit.h
+@@ -22,6 +22,11 @@
+ #include <linux/key.h>
+ #include <linux/skbuff.h>
+ 
++struct lsm_ioctlop_audit {
++	struct path path;
++	u16 cmd;
++};
++
+ struct lsm_network_audit {
+ 	int netif;
+ 	struct sock *sk;
+@@ -53,12 +58,14 @@ struct common_audit_data {
+ #define LSM_AUDIT_DATA_KMOD	8
+ #define LSM_AUDIT_DATA_INODE	9
+ #define LSM_AUDIT_DATA_DENTRY	10
++#define LSM_AUDIT_DATA_IOCTL_OP	11
+ 	struct task_struct *tsk;
+ 	union 	{
+ 		struct path path;
+ 		struct dentry *dentry;
+ 		struct inode *inode;
+ 		struct lsm_network_audit *net;
++		struct lsm_ioctlop_audit *op;
+ 		int cap;
+ 		int ipc_id;
+ 		struct task_struct *tsk;
+diff --git a/security/lsm_audit.c b/security/lsm_audit.c
+index 90c129b01..abacc49f1 100644
+--- a/security/lsm_audit.c
++++ b/security/lsm_audit.c
+@@ -242,6 +242,21 @@ static void dump_common_audit_data(struct audit_buffer *ab,
+ 		}
+ 		break;
+ 	}
++	case LSM_AUDIT_DATA_IOCTL_OP: {
++		struct inode *inode;
++
++		audit_log_d_path(ab, " path=", &a->u.op->path);
++
++		inode = a->u.op->path.dentry->d_inode;
++		if (inode) {
++			audit_log_format(ab, " dev=");
++			audit_log_untrustedstring(ab, inode->i_sb->s_id);
++			audit_log_format(ab, " ino=%lu", inode->i_ino);
++		}
++
++		audit_log_format(ab, " ioctlcmd=%hx", a->u.op->cmd);
++		break;
++	}
+ 	case LSM_AUDIT_DATA_DENTRY: {
+ 		struct inode *inode;
+ 
+-- 
+2.43.0
+

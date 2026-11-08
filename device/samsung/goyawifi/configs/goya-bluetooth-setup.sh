@@ -1,28 +1,17 @@
 #!/system/bin/sh
+# Load the SD8777 Bluetooth driver with this tablet's address. init prepares the directories and
+# permissions, and copies the address from EFS (init.framework.rc).
 set -e
-exec >/tmp/bluetooth-setup.log 2>&1
 T=/system/bin/toybox
-# Native Bluetooth alarm scheduling uses Android's WAKE_LOCK permission group.
-$T chown 1000:3010 /sys/power/wake_lock /sys/power/wake_unlock
-$T chmod 660 /sys/power/wake_lock /sys/power/wake_unlock
-$T touch /data/misc/goya-radio.lock
-$T chown 1000:1002 /data/misc/goya-radio.lock
-$T chmod 660 /data/misc/goya-radio.lock
-$T mkdir -p /data/misc/bluedroid /data/misc/bluetooth /data/misc/bluetooth/logs
-$T chown 1002:1002 /data/misc/bluedroid /data/misc/bluetooth /data/misc/bluetooth/logs
-$T chmod 770 /data/misc/bluedroid /data/misc/bluetooth /data/misc/bluetooth/logs
 MACFILE=/data/misc/bluedroid/factory-address
+EFS=/data/misc/bluedroid/efs-bt-address
 valid_mac() { [ -f "$1" ] && $T grep -Eq '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$' "$1"; }
 # Retry until a valid address is saved: an empty or bad file must never stop Bluetooth for good.
 if ! valid_mac "$MACFILE"; then
-    NEW=/tmp/goya-bt-addr
-    $T rm -f "$NEW"
-    $T mkdir -p /tmp/goya-efs-bt
-    if $T mount -t ext4 -o ro,noload /dev/block/mmcblk0p4 /tmp/goya-efs-bt; then
-        $T cat /tmp/goya-efs-bt/bluetooth/bt_addr > "$NEW" 2>/dev/null || true
-        $T umount /tmp/goya-efs-bt || true
-    fi
-    if ! valid_mac "$NEW"; then
+    NEW=$MACFILE.new
+    if valid_mac "$EFS"; then
+        $T cp "$EFS" "$NEW"
+    else
         # EFS has no usable address: derive a stable, locally administered one from the serial number.
         SERIAL=$($T grep -o 'androidboot.serialno=[^ ]*' /proc/cmdline | $T cut -d= -f2)
         H=$(echo -n "goya-bt-$SERIAL" | $T md5sum | $T cut -c1-10)
@@ -30,9 +19,9 @@ if ! valid_mac "$MACFILE"; then
         echo GOYA_BT_GENERATED_ADDRESS
     fi
     valid_mac "$NEW"
-    $T cp "$NEW" "$MACFILE"
+    $T mv "$NEW" "$MACFILE"
 fi
-valid_mac "$MACFILE"
+$T rm -f "$EFS"
 $T chown 1002:1002 "$MACFILE"
 $T chmod 600 "$MACFILE"
 MAC=$($T cat "$MACFILE")

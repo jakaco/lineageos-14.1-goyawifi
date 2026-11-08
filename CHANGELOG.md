@@ -1,5 +1,18 @@
 # Changelog
 
+## r7 (2026-11-08)
+
+- SELinux enforcing, with a policy for this tablet's hardware (`device/samsung/goyawifi/sepolicy`). The kernel was backported to load Android 7's policy version 30 (ioctl rules, rootfs labels).
+- Boot setup moved from a root shell script into init and ueventd, as on stock Android: mounting, `/data` and `/mnt` layout, modules, and device and sysfs permissions. The script only loads the Wi-Fi and Bluetooth drivers with this tablet's addresses.
+- Root: Magisk 31.1 works, including modules, `service.d` scripts and the Superuser prompt. Magisk 25.2 works too, with the 31.1 app. LineageOS addonsu no longer works (see the README).
+- Hardware video decoding works again in all apps (for example PipePipe). Since the 3.4.113 kernel in r5 the CODA decoder couldn't map its SRAM, so every decode failed.
+- Apps are compiled ahead of time on the first boot after each install or update: cold starts about 20% faster. It takes about 3 minutes and 90 MB once.
+- The charging screen shows the battery when the tablet is plugged in while off; it stayed black because LineageOS's charger images were missing
+- Removed GoyaCamera, the bring-up test app; the stock Camera app works.
+- `adb shell screencap` works in enforcing mode
+- Kernel: SELinux knows the `block_suspend` capability, so healthd can hold wakeups
+- Known issue: GPS sometimes stays silent until the next reboot (see the README)
+
 ## r6 (2026-11-07)
 
 - Root: LineageOS root works with `addonsu-14.1-arm-goyawifi.zip` (Developer options > Root access)

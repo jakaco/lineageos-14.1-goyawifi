@@ -1,0 +1,31 @@
+From 393da9048703cb2e9921a1bc7e8cd0bf97127524 Mon Sep 17 00:00:00 2001
+From: android7 <android7@goyawifi-builder>
+Date: Sat, 7 Nov 2026 20:47:05 +0100
+Subject: [PATCH 18/19] selinux: name the wake_alarm and block_suspend
+ capabilities
+
+CAP_WAKE_ALARM (35) and CAP_EPOLLWAKEUP (36, block_suspend upstream) exist in
+this kernel, but the SELinux class map stops at syslog, so policy rules for
+them never apply and every check is denied (healthd's EPOLLWAKEUP). Upstream
+added both names in 3.5.
+---
+ security/selinux/include/classmap.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/security/selinux/include/classmap.h b/security/selinux/include/classmap.h
+index b8c53723e..69c9f2d51 100644
+--- a/security/selinux/include/classmap.h
++++ b/security/selinux/include/classmap.h
+@@ -145,7 +145,8 @@ struct security_class_mapping secclass_map[] = {
+ 	    "node_bind", "name_connect", NULL } },
+ 	{ "memprotect", { "mmap_zero", NULL } },
+ 	{ "peer", { "recv", NULL } },
+-	{ "capability2", { "mac_override", "mac_admin", "syslog", NULL } },
++	{ "capability2", { "mac_override", "mac_admin", "syslog", "wake_alarm",
++			  "block_suspend", NULL } },
+ 	{ "kernel_service", { "use_as_override", "create_files_as", NULL } },
+ 	{ "tun_socket",
+ 	  { COMMON_SOCK_PERMS, NULL } },
+-- 
+2.43.0
+

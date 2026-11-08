@@ -50,3 +50,7 @@ WIFI_DRIVER_STATE_CTRL_PARAM := /sys/class/rfkill/rfkill0/state
 WIFI_DRIVER_STATE_ON := 1
 WIFI_DRIVER_STATE_OFF := 0
 WIFI_DRIVER_OPERSTATE_PATH := /sys/class/net/wlan0/operstate
+
+# SELinux: device policy, and execmod for the prebuilt blobs with text relocations.
+BOARD_SEPOLICY_DIRS += device/samsung/goyawifi/sepolicy
+TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true

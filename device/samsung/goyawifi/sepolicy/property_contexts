@@ -1,0 +1,4 @@
+# The setup script's boot-stage flags (goyawifi.runtime.ready, goyawifi.framework.ready, ...).
+goyawifi.               u:object_r:goya_prop:s0
+# The first-boot script's marker (persist.goyawifi.provisioned).
+persist.goyawifi.       u:object_r:goya_prop:s0

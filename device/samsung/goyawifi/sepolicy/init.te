@@ -1,0 +1,18 @@
+# Boot setup in init.framework.rc.
+
+# GPU and netfilter modules (insmod), and waiting for the GPU device node.
+allow init self:capability sys_module;
+allow init gpu_device:chr_file getattr;
+
+# zram swap: swapon_all sets up /dev/block/zram0 and runs mkswap on it.
+allow init swap_block_device:blk_file rw_file_perms;
+allow toolbox swap_block_device:blk_file rw_file_perms;
+
+# The /mnt storage layout links (/mnt/sdcard, /mnt/runtime/default/self/primary) on the /mnt tmpfs.
+allow init tmpfs:lnk_file create_file_perms;
+
+# Mount points created at boot in the ramdisk root (/mnt, /acct).
+allow { tmpfs cgroup } rootfs:filesystem associate;
+
+# Label the display vsync file (restorecon).
+allow init sysfs_vsync:file getattr;

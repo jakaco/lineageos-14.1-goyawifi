@@ -1,0 +1,2 @@
+# SiRF GPS power and reset control used by the GPS HAL.
+genfscon proc /driver/sirf u:object_r:proc_sirf:s0

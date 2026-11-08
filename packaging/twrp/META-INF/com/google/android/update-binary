@@ -8,10 +8,10 @@ BB=/sbin/busybox
 SYSTEM=/dev/block/mmcblk0p15
 KERNEL=/dev/block/mmcblk0p10
 BYNAME=/dev/block/platform/sdhci-pxav3.2/by-name
-RELEASE=r6
-SYSTEM_GZ_SHA=00a8311e14b9de268fdecc7c9d96fcce9a60badb686daa5010b1822c0e33a721
-SYSTEM_RAW_SHA=64afac41301abc55d581d36e80f06aafacffbfd9dea4b17a45294fd466cee1de
-KERNEL_SHA=b50cebfcf895843ac10c0e9840b4e3d3e889f2de6c9cc77b1a3a6ceae158bf45
+RELEASE=r7
+SYSTEM_GZ_SHA=a6f17dbaead1baee92d42bace5ee3acdbaf892f69d1050205336300c5a4277bc
+SYSTEM_RAW_SHA=a6dfab247b2aca8ceae50fab5b6024d51ba4da1178bf38dca3ef80ec540653ea
+KERNEL_SHA=eaa1067ef39b1c63458c5e470b9a1ef988d3a7304d4140fcd6227563fa1d72c3
 
 ui_print() {
     echo "ui_print $*" >&$OUTFD

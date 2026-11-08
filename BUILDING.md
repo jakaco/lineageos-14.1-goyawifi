@@ -16,7 +16,7 @@ xz -dc /path/to/this/repo/kernel/patches/linux-3.4.113-goyawifi.patch.xz | git a
 ANDROID7_TOOLCHAIN_PREFIX=/path/to/arm-linux-androideabi-4.7/bin/arm-linux-androideabi- scripts/build-kernel.sh
 ```
 
-The patch turns the pinned commit into the exact release tree (git tree `9ad65519`). `kernel/patches/000*.patch` are this port's latest kernel changes on their own, for reading.
+The patch turns the pinned commit into the exact release tree (git tree `74867d7c`). `kernel/patches/00*.patch` are this port's latest kernel changes on their own, for reading.
 
 ## 2. Android
 
@@ -30,7 +30,7 @@ Apply each patch in `patches/` to its project (the file name says which, e.g. `f
 
 ```bash
 scripts/build-bootstrap.sh   # init, adbd, binder shim
-scripts/build-rom.sh         # lineage_goyawifi-user systemimage
+scripts/build-rom.sh         # lineage_goyawifi-user systemimage and SELinux policy
 ```
 
 ## 3. Stock blobs

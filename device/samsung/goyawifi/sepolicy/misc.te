@@ -1,0 +1,26 @@
+# Noise that needs no permission on this tablet.
+
+# Module autoloading: the drivers this tablet needs are built in or loaded by the setup script.
+dontaudit domain kernel:system module_request;
+
+# Trace markers: Android 7 has no separate type for debugfs tracing files.
+dontaudit { surfaceflinger zygote } debugfs:file rw_file_perms;
+
+# Kernel worker threads (firmware loading for the Wi-Fi and Bluetooth drivers) set file owners.
+allow kernel self:capability { chown fowner fsetid };
+
+dontaudit lmkd self:capability sys_ptrace;
+dontaudit { netd zygote } self:capability sys_nice;
+dontaudit system_server kernel:system syslog_read;
+# Binder thread priorities in cmd and service (first-boot script).
+dontaudit goya_setup self:capability sys_nice;
+
+# adb shell getprop shows the boot-stage properties.
+get_prop(shell, goya_prop)
+
+# Magisk (when installed) runs its boot-complete stage with a plain init exec, which this policy
+# refuses (init.framework.rc runs it in Magisk's domain instead), and labels its /data/adb
+# files itself, so init's /data relabel leaves them alone.
+dontaudit init system_file:file execute_no_trans;
+dontaudit init system_file:{ dir file } relabelfrom;
+dontaudit init adb_data_file:dir search;

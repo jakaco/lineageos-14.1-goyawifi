@@ -1,0 +1,46 @@
+# Rules for the services that use the SM-T110 hardware.
+
+# The Vivante GPU node is /dev/graphics/galcore (gpu_device); every GPU user has to reach it.
+allow { appdomain bootanim cameraserver mediacodec mediaserver system_server } graphics_device:dir search;
+
+# Display vsync.
+allow surfaceflinger sysfs_vsync:file rw_file_perms;
+
+# GPS: the vendor HAL runs in system_server and drives the SiRF receiver directly.
+allow system_server gps_device:chr_file rw_file_perms;
+allow system_server proc_sirf:file rw_file_perms;
+
+# The camera HAL converts preview frames on the GPU.
+allow cameraserver gpu_device:chr_file rw_file_perms;
+
+# Hardware video decoding (Chips&Media CODA through UIO).
+allow mediacodec uio_device:chr_file rw_file_perms;
+# The CODA driver library reads the UIO memory map from sysfs (/sys/class/uio/uio0/maps/map0/*).
+allow mediacodec sysfs:dir r_dir_perms;
+allow mediacodec sysfs:file r_file_perms;
+
+# Bluetooth (Marvell SD8777 mbt driver).
+allow bluetooth mbt_device:chr_file rw_file_perms;
+
+# Wi-Fi (system_server) and Bluetooth share the SD8777 combo chip and take turns with a lock file.
+allow { bluetooth system_server } goya_radio_lock_file:file rw_file_perms;
+
+# The Vivante GPU library (libGAL), the Marvell codecs and the GPS HAL are prebuilt blobs
+# with text relocations (TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS).
+allow { appdomain bootanim cameraserver mediacodec mediaserver surfaceflinger system_server } system_file:file execmod;
+
+# The Marvell GPS HAL (in system_server) runs a shell command when it starts the receiver.
+allow system_server shell_exec:file rx_file_perms;
+allow system_server init_exec:file getattr;
+
+# healthd keeps the device awake while it handles battery events.
+allow healthd self:capability2 block_suspend;
+# Off-mode charging (healthd -c) looks up its display and input devices in /dev.
+allow healthd device:dir r_dir_perms;
+
+# The Marvell gralloc HAL needs the binder shim, which these services get through LD_PRELOAD and
+# LD_SHIM_LIBS. A domain transition makes the linker ignore both (AT_SECURE) unless allowed.
+allow init { bootanim cameraserver mediacodec mediaserver surfaceflinger zygote }:process noatsecure;
+# adb shell screencap loads gralloc too: adbd has to keep LD_SHIM_LIBS to pass it on.
+allow init adbd:process noatsecure;
+allow adbd shell:process noatsecure;

@@ -1,0 +1,28 @@
+From f07d5b6a38f1864a0d3d96ea33f56750e8c5e423 Mon Sep 17 00:00:00 2001
+From: goyawifi <goyawifi@localhost>
+Date: Sat, 7 Nov 2026 18:54:37 +0100
+Subject: [PATCH 15/19] selinux: call slow_avc_audit with the 3.4 arguments for
+ ioctl xperms
+
+This tree's slow_avc_audit() takes no result argument; the 3.4 backport
+of extended ioctl permissions came from a tree that has it.
+---
+ security/selinux/avc.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/security/selinux/avc.c b/security/selinux/avc.c
+index 92d46e144..408052373 100644
+--- a/security/selinux/avc.c
++++ b/security/selinux/avc.c
+@@ -779,7 +779,7 @@ static inline int avc_xperms_audit(u32 ssid, u32 tsid, u16 tclass,
+ 	if (likely(!audited))
+ 		return 0;
+ 	return slow_avc_audit(ssid, tsid, tclass, requested,
+-			audited, denied, result, ad, 0);
++			audited, denied, ad, 0);
+ }
+ 
+ /**
+-- 
+2.43.0
+

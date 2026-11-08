@@ -1,0 +1,34 @@
+From cdb72db93663daa7385947b0e448e66bc5563f2d Mon Sep 17 00:00:00 2001
+From: goyawifi <goyawifi@localhost>
+Date: Sat, 7 Nov 2026 19:03:11 +0100
+Subject: [PATCH 17/19] selinux: enable setting security contexts on rootfs
+ inodes
+
+rootfs is genfs labeled but can hold in-core contexts, as Android's init
+relabels /init and other ramdisk files after loading the policy. Same
+change as Android's 3.4 kernels carried (Stephen Smalley, 2013).
+---
+ security/selinux/hooks.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
+index 33491a609..7142472b6 100644
+--- a/security/selinux/hooks.c
++++ b/security/selinux/hooks.c
+@@ -422,6 +422,13 @@ static int sb_finish_set_opts(struct super_block *sb)
+ 	if (strncmp(sb->s_type->name, "sysfs", sizeof("sysfs")) == 0)
+ 		sbsec->flags |= SE_SBLABELSUPP;
+ 
++	/*
++	 * Special handling for rootfs. Is genfs but supports
++	 * setting SELinux context on in-core inodes.
++	 */
++	if (strncmp(sb->s_type->name, "rootfs", sizeof("rootfs")) == 0)
++		sbsec->flags |= SE_SBLABELSUPP;
++
+ 	/* Initialize the root inode. */
+ 	rc = inode_doinit_with_dentry(root_inode, root);
+ 
+-- 
+2.43.0
+

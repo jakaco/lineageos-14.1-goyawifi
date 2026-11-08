@@ -1,15 +1,15 @@
 {
   "name": "LineageOS 14.1 for Galaxy Tab 3 Lite 7.0 (SM-T110)",
-  "release": "r6",
-  "date": "2026-11-07",
+  "release": "r7",
+  "date": "2026-11-08",
   "device": "goyawifi",
   "android": "7.1.2",
   "kernel": "3.4.113",
   "webview": "Bromite SystemWebView 81.0.4044.76",
-  "system_ext4_sha256": "64afac41301abc55d581d36e80f06aafacffbfd9dea4b17a45294fd466cee1de",
-  "system_ext4_gzip_sha256": "00a8311e14b9de268fdecc7c9d96fcce9a60badb686daa5010b1822c0e33a721",
-  "kernel_partition_sha256": "b50cebfcf895843ac10c0e9840b4e3d3e889f2de6c9cc77b1a3a6ceae158bf45",
-  "zimage_sha256": "b46ee8ee9dc6e752917c47f2c75b902d810e67cb0cfff3490247ba1c8e834cba",
+  "system_ext4_sha256": "a6dfab247b2aca8ceae50fab5b6024d51ba4da1178bf38dca3ef80ec540653ea",
+  "system_ext4_gzip_sha256": "a6f17dbaead1baee92d42bace5ee3acdbaf892f69d1050205336300c5a4277bc",
+  "kernel_partition_sha256": "eaa1067ef39b1c63458c5e470b9a1ef988d3a7304d4140fcd6227563fa1d72c3",
+  "zimage_sha256": "4f9d80e358f5418949d987fcca413be288e3049685a1103bf32149091d7ac11c",
   "partitions": {
     "system": "mmcblk0p15",
     "kernel": "mmcblk0p10"

@@ -1,0 +1,41 @@
+# internal-setup.sh and internal-firstboot.sh, run from the ramdisk as busybox sh scripts. init does
+# the rest of the boot setup (init.framework.rc); the setup script loads the Wi-Fi and Bluetooth
+# drivers with this tablet's addresses and reports the boot stage. Android 7 doesn't let init run
+# programs without a domain transition, so the scripts get their own domain.
+type goya_setup, domain;
+
+# The scripts and busybox in the ramdisk, and the system tools they call.
+allow goya_setup rootfs:file rx_file_perms;
+# With Magisk installed, /sbin is a tmpfs of links to the ramdisk files.
+allow goya_setup tmpfs:lnk_file read;
+allow goya_setup { shell_exec system_file toolbox_exec }:file { rx_file_perms execute_no_trans };
+
+# Enter goya_setup from the ramdisk busybox, as AOSP does for adbd, healthd and ueventd.
+domain_trans(init, rootfs, goya_setup)
+
+# Boot-stage properties (goyawifi.*) and the scripts' output in the kernel log.
+set_prop(goya_setup, goya_prop)
+allow goya_setup kmsg_device:chr_file { w_file_perms getattr ioctl };
+
+# The off-mode charging flag and the serial number on the kernel command line.
+allow goya_setup proc:file r_file_perms;
+
+# Load the Wi-Fi and Bluetooth drivers with the addresses saved in /data (copied from EFS by init).
+allow goya_setup self:capability { chown dac_override fowner fsetid sys_module };
+allow goya_setup { wifi_data_file bluetooth_data_file }:dir rw_dir_perms;
+allow goya_setup { wifi_data_file bluetooth_data_file }:file create_file_perms;
+
+# Bluetooth's rfkill switch appears when the driver loads: give it to the bluetooth user.
+allow goya_setup sysfs:dir r_dir_perms;
+allow goya_setup sysfs:file { r_file_perms setattr };
+allow goya_setup sysfs_bluetooth_writable:file { r_file_perms setattr };
+
+# internal-firstboot.sh: checks the r6 marker in /data/system, precompiles the UI apps
+# (cmd package compile) and disables Settings screens that need a modem (service call package).
+allow goya_setup system_data_file:dir search;
+allow goya_setup system_data_file:file getattr;
+binder_use(goya_setup)
+binder_call(goya_setup, system_server)
+allow goya_setup package_service:service_manager find;
+# cmd hands its standard streams (/dev/null) to the package service.
+allow system_server goya_setup:fd use;

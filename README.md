@@ -7,6 +7,7 @@ Unofficial LineageOS 14.1 (Android 7.1.2) for the Samsung Galaxy Tab 3 Lite 7.0 
 | Android | 7.1.2, security patch 2021-06-05 |
 | Kernel | Linux 3.4.113 (Samsung/Marvell 3.4.5 tree updated to the last 3.4 stable) |
 | GPU | Vivante GC1000 with the stock Android 4.2 blobs |
+| SELinux | Enforcing |
 | Status | Experimental, tested on one tablet |
 
 **Made and tested on the SM-T110.** The installer also accepts the SM-T111 with a warning (untested; no calls, SMS or mobile data). It refuses the Galaxy Tab 3 7.0 (T210/T211/T217), the T113, T116 and anything else, and stops if the partition layout doesn't match the T110's. Back up System and Boot in TWRP before flashing.
@@ -30,7 +31,7 @@ Get the latest zip from [Releases](https://github.com/jakaco/lineageos-14.1-goya
 - MTP and PTP
 - Charging, including the charging screen when off
 - Deep sleep
-- Root (LineageOS su)
+- Root (Magisk 31.1)
 - Google apps (OpenGApps pico)
 
 ## Known issues
@@ -39,9 +40,10 @@ Get the latest zip from [Releases](https://github.com/jakaco/lineageos-14.1-goya
 - USB goes back to its default mode after each boot, so choose File transfer each time.
 - microSD writes are slow, about 2.6 MB/s.
 - Wi-Fi uses the US region (channels 1–11) unless you set your country. Android 7 has no menu for it, so set it once with ADB, for example `adb shell settings put global wifi_country_code DE`, then reboot. Most countries then get channels 1–13.
+- GPS sometimes stays silent until the next reboot. After its firmware download the receiver switches to a faster serial speed, and now and then it misses the first message; the stock Marvell GPS engine then never retries. Reboot and try again.
 - GPS has no SUPL or XTRA assistance. Fix times read 18 seconds ahead before r6; r6 corrects that, but the correction hasn't been confirmed with a real fix yet.
 - Per-app battery use in Settings is an estimate. The tablet can't measure current, so Android splits the drain using typical values for the screen, CPU and Wi-Fi.
-- SELinux is disabled and `ro.debuggable=1` is set (ADB still needs approval on the tablet). The vendor kernel and blobs predate SELinux enforcing, and `ro.debuggable=0` makes the framework restart.
+- `ro.debuggable=1` is set (ADB still needs approval on the tablet): `ro.debuggable=0` makes the framework restart.
 - Don't use "Format as internal" for SD cards. Adoptable storage needs encryption that hasn't been tested.
 
 Standby: 85% to 83% over 11 hours asleep with Wi-Fi on (about 0.2% per hour). Long-term stability hasn't been tested yet.
@@ -59,13 +61,14 @@ The installer writes SYSTEM and KERNEL only. It never touches Recovery or your d
 
 ## Root
 
-Use LineageOS root:
+Magisk 31.1 works (Magisk 25.2 too, but its app shows "Installed: N/A"; use the 31.1 app with it):
 
-1. Install `addonsu-14.1-arm-goyawifi.zip` from the release in TWRP. LineageOS's own addonsu zip won't install here, because this TWRP can't set SELinux labels.
-2. In Settings > About tablet, tap Build number 7 times.
-3. Set Settings > Developer options > Root access to Apps, or Apps and ADB.
+1. After installing the ROM, rename `Magisk-v31.1.apk` to `.zip` and install it in TWRP, with Data mounted (Mount > Data).
+2. Boot, install the Magisk app from the same APK, open it and accept the additional setup. The tablet reboots once.
 
-Magisk 25.2 boots and its daemon runs, but root through it doesn't work yet: the app shows "Installed: N/A" and its Superuser prompt is invisible. Magisk 31 hangs at the Samsung logo.
+A ROM update replaces the kernel and removes Magisk; install the zip again afterwards. Install it on this ROM's own kernel: Magisk 31 can't unpack a kernel that Magisk 25 already patched.
+
+LineageOS root (addonsu, used up to r6) doesn't work from r7: with SELinux enforcing, LineageOS's own policy forbids su on user builds. Remove it before updating, or ignore Root access in Developer options.
 
 ## Google apps
 

@@ -1,0 +1,37 @@
+From 65d407b5b4d969acfc28b82a0ed21d5122563bc3 Mon Sep 17 00:00:00 2001
+From: android7 <android7@goyawifi-builder>
+Date: Sat, 7 Nov 2026 23:10:28 +0100
+Subject: [PATCH 19/19] uio: map whole pages of unaligned physical regions
+ again
+
+Linux 3.4.71 limits a physical uio mapping to the region size. The
+CODA7542 SRAM region starts mid-page (0xd100ea00, 0x11600 bytes) and
+Marvell's codec library maps the whole pages it covers, so every
+mapping failed and hardware video decoding stopped working. Allow
+the pages covering the region, as before.
+---
+ drivers/uio/uio.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/uio/uio.c b/drivers/uio/uio.c
+index d1aed1556..9d6446cf3 100644
+--- a/drivers/uio/uio.c
++++ b/drivers/uio/uio.c
+@@ -656,7 +656,13 @@ static int uio_mmap_physical(struct vm_area_struct *vma)
+ 		return -EINVAL;
+ 	mem = idev->info->mem + mi;
+ 
+-	if (vma->vm_end - vma->vm_start > mem->size)
++	/*
++	 * goyawifi: the CODA7542 SRAM region is not page aligned (0xd100ea00,
++	 * 0x11600 bytes) and Marvell's codec library maps the whole pages it
++	 * covers, as uio allowed before 3.4.71. Check against those pages.
++	 */
++	if (vma->vm_end - vma->vm_start >
++	    PAGE_ALIGN((mem->addr & ~PAGE_MASK) + mem->size))
+ 		return -EINVAL;
+ 
+ 	vma->vm_flags |= VM_IO | VM_RESERVED;
+-- 
+2.43.0
+

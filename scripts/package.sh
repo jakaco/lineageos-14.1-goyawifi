@@ -27,7 +27,7 @@ if [ ! -e "$P/system/framework/arm/boot.art" ]; then
  python3 "$R/reports/build-full-art.py"
 fi
 python3 "$(dirname "$(readlink -f "$0")")/assemble.py"
-chroot "$R/host/xenial" /usr/bin/env LD_LIBRARY_PATH=/src/out/host/linux-x86/lib64 /src/out/host/linux-x86/bin/make_ext4fs -l 1594884096 -a system -L android_system /src/out/target/product/goyawifi/goya-full-assembly/system.ext4 /src/out/target/product/goyawifi/goya-full-assembly/system
+chroot "$R/host/xenial" /usr/bin/env LD_LIBRARY_PATH=/src/out/host/linux-x86/lib64 /src/out/host/linux-x86/bin/make_ext4fs -l 1594884096 -a system -L android_system -S /src/out/target/product/goyawifi/root/file_contexts.bin /src/out/target/product/goyawifi/goya-full-assembly/system.ext4 /src/out/target/product/goyawifi/goya-full-assembly/system
 e2fsck -fy "$A/system.ext4" || test $? -eq 1
 e2fsck -fn "$A/system.ext4"
 test "$(stat -c %s "$A/system.ext4")" = 1594884096
